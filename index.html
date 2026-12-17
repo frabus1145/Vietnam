@@ -18,7 +18,7 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f4ef;
 #days{display:flex;gap:8px;overflow-x:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#fff;border-bottom:1px solid #e3dfd5;position:sticky;top:0;z-index:1000}
 #days button{flex:none;border:1px solid #d6d1c4;background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;color:#1d2a26}
 #days button.on{background:#1f7a5c;border-color:#1f7a5c;color:#fff}
-#map{height:40vh;width:100%}
+#map{height:46vh;width:100%}
 #info{padding:12px 14px 4px}
 #info h2{margin:0;font-size:18px}
 #list{padding:0 12px 24px}
@@ -28,7 +28,7 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f4ef;
 #sheet.open{transform:none}
 #sheet a{display:inline-block;margin:8px 8px 0 0;background:#1f7a5c;color:#fff;padding:9px 13px;border-radius:10px;text-decoration:none;font-size:14px}
 #sheet .x{float:right;border:0;background:none;font-size:20px}
-.pin{background:#1f7a5c;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-weight:600;border:2px solid #fff}
+.pin{background:#1f7a5c;color:#fff;border-radius:50%;width:30px;height:30px;line-height:26px;text-align:center;font-weight:700;font-size:14px;border:3px solid #fff;box-shadow:0 2px 6px #0006}
 .leg{margin:4px 0 0 18px;color:#6b7770;font-size:13px}
 details{margin-top:14px}summary{font-weight:600;padding:6px 2px}
 .it a{color:#1f7a5c;font-size:13px;text-decoration:none;border:1px solid #1f7a5c;border-radius:8px;padding:4px 8px}
@@ -175,9 +175,18 @@ hn:{n:"Hanoi",l:[["Bún Chả Hương Liên","Il locale del bun cha dove mangiar
 };
 const $=i=>document.getElementById(i);
 const map=L.map('map',{zoomSnap:.25,zoomDelta:.5}).setView([16,106],5);
-const MAPTILER_KEY=""; // incolla qui la chiave MapTiler, tra le virgolette
-const tiles=MAPTILER_KEY?'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY:'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-L.tileLayer(tiles,{maxZoom:19,keepBuffer:2,updateWhenZooming:false,crossOrigin:true,attribution:MAPTILER_KEY?'© MapTiler © OpenStreetMap contributors':'© OpenStreetMap'}).addTo(map);
+const MAPTILER_KEY=""; // opzionale: chiave MapTiler per uno stile ancora più ricco
+const RT=L.Browser.retina?'@2x':'';
+const ATT='© OpenStreetMap © CARTO';
+const mk=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,keepBuffer:2,updateWhenZooming:false,crossOrigin:true},o));
+const base={
+ "🗺️ Mappa":MAPTILER_KEY?mk('https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY,{attribution:'© MapTiler © OpenStreetMap'}):mk('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}'+RT+'.png',{subdomains:'abcd',attribution:ATT}),
+ "🛰️ Satellite":L.layerGroup([mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,attribution:'Esri, Maxar'}),mk('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}'+RT+'.png',{subdomains:'abcd',attribution:ATT})])
+};
+let bl='🗺️ Mappa';try{bl=localStorage.getItem('vn-base')||bl}catch(e){}
+(base[bl]||base["🗺️ Mappa"]).addTo(map);
+L.control.layers(base,null,{collapsed:true,position:'topright'}).addTo(map);
+map.on('baselayerchange',e=>{try{localStorage.setItem('vn-base',e.name)}catch(_){}});
 const layer=L.layerGroup().addTo(map);
 map.on('zoomstart',()=>$('map').classList.add('zm'));map.on('zoomend',()=>setTimeout(()=>$('map').classList.remove('zm'),60));
 const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
@@ -214,7 +223,7 @@ async function enrich(a,i){
     try{const l=await leg(it.p,it);if(cur!==i)return;
       it.rm=real(it,l);if(it.g)it.g.textContent='↓ ✓ '+it.rm;
       if(it.pl)layer.removeLayer(it.pl);
-      it.pl=L.polyline(l.g,{color:'#1f7a5c',weight:4}).addTo(layer)}catch(e){}
+      L.polyline(l.g,{color:'#fff',weight:8,opacity:.9}).addTo(layer);it.pl=L.polyline(l.g,{color:'#1f7a5c',weight:5}).addTo(layer)}catch(e){}
   }
 }
 async function warm(){for(let i=0;i<D.length;i++){const a=items(D[i]);for(let j=1;j<a.length;j++){a[j].p=a[j-1];if(road(a[j]))try{await leg(a[j-1],a[j])}catch(e){}}}}
@@ -349,8 +358,8 @@ function show(i){
   [...$('days').children].forEach((b,j)=>{b.classList.toggle('on',j==i);if(j==i)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
   rmode=false;closeSheet();
   layer.clearLayers();
-  a.forEach((it,j)=>{it.p=a[j-1];L.marker(it.c,{icon:L.divIcon({className:'',html:'<div class="pin">'+(j+1)+'</div>',iconSize:[26,26]})}).on('click',()=>card(it)).addTo(layer)});
-  cur=i;a.forEach((it,j)=>{if(j)it.pl=L.polyline([a[j-1].c,it.c],{color:'#1f7a5c',weight:3,dashArray:'6 6'}).addTo(layer)});
+  a.forEach((it,j)=>{it.p=a[j-1];L.marker(it.c,{icon:L.divIcon({className:'',html:'<div class="pin">'+(j+1)+'</div>',iconSize:[30,30]})}).on('click',()=>card(it)).addTo(layer)});
+  cur=i;a.forEach((it,j)=>{if(j)it.pl=L.polyline([a[j-1].c,it.c],{color:'#0f5c44',weight:4,dashArray:'7 7'}).addTo(layer)});
   a.forEach(it=>{if(it.rt){it.pl&&layer.removeLayer(it.pl);it.pl=L.polyline([it.p.c,...it.rt.map(r=>[r[0],r[1]]),it.c],{color:'#c2410c',weight:4}).addTo(layer);it.rt.forEach(r=>{if(r[2])L.circleMarker([r[0],r[1]],{radius:5,color:'#c2410c',fillColor:'#fff',fillOpacity:1,weight:2}).bindTooltip(r[2]).addTo(layer)})}});
   const pts=a.flatMap(x=>[x.c,...(x.rt||[]).map(r=>[r[0],r[1]])]);
   view=pts;if(first){map.fitBounds(pts,{padding:[40,40],maxZoom:13,animate:false});first=false}else map.flyToBounds(pts,{padding:[40,40],maxZoom:13,duration:1.1});
