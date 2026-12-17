@@ -19,6 +19,7 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f4ef;
 #days button{flex:none;border:1px solid #d6d1c4;background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;color:#1d2a26}
 #days button.on{background:#1f7a5c;border-color:#1f7a5c;color:#fff}
 #map{height:46vh;width:100%}
+#map .leaflet-tile-pane{filter:saturate(1.35) contrast(1.06) brightness(1.02)}
 #info{padding:12px 14px 4px}
 #info h2{margin:0;font-size:18px}
 #list{padding:0 12px 24px}
@@ -180,8 +181,9 @@ const RT=L.Browser.retina?'@2x':'';
 const ATT='© OpenStreetMap © CARTO';
 const mk=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,keepBuffer:2,updateWhenZooming:false,crossOrigin:true},o));
 const base={
- "🗺️ Mappa":MAPTILER_KEY?mk('https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY,{attribution:'© MapTiler © OpenStreetMap'}):mk('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}'+RT+'.png',{subdomains:'abcd',attribution:ATT}),
- "🛰️ Satellite":L.layerGroup([mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,attribution:'Esri, Maxar'}),mk('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}'+RT+'.png',{subdomains:'abcd',attribution:ATT})])
+ "🗺️ Mappa":MAPTILER_KEY?mk('https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY,{attribution:'© MapTiler © OpenStreetMap'}):mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}),
+ "🏙️ Strade":mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,attribution:'Esri, HERE, OpenStreetMap'}),
+ "🛰️ Satellite":L.layerGroup([mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,attribution:'Esri, Maxar'}),mk('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18})])
 };
 let bl='🗺️ Mappa';try{bl=localStorage.getItem('vn-base')||bl}catch(e){}
 (base[bl]||base["🗺️ Mappa"]).addTo(map);
