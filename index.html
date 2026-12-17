@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vietnam 2026/27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f7a5c">
+<meta name="theme-color" content="#a50d25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vietnam">
@@ -13,49 +15,66 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f4ef;color:#1d2a26}
-#days{display:flex;gap:8px;overflow-x:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#fff;border-bottom:1px solid #e3dfd5;position:sticky;top:0;z-index:1000}
-#days button{flex:none;border:1px solid #d6d1c4;background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;color:#1d2a26}
-#days button.on{background:#1f7a5c;border-color:#1f7a5c;color:#fff}
-#map{height:46vh;width:100%}
+:root{--bg:#f6f1e7;--card:#fff;--tx:#16261f;--mut:#6a7a72;--ln:#e6dfcf;--g:#0e6b52;--g2:#17a37a;--r:#c8102e;--y:#f5b800;--soft:#e9f4ee;--sh:0 6px 20px rgba(22,38,31,.10);--sbg:rgba(255,255,255,.92)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#182326;--tx:#e9f1ec;--mut:#8da198;--ln:#26373a;--g:#1f9d78;--g2:#3fd0a0;--soft:#16302b;--sh:0 6px 20px rgba(0,0,0,.45);--sbg:rgba(24,35,38,.94)}
+#map .leaflet-tile-pane{filter:brightness(.82) contrast(1.05)!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+#hero{position:relative;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px;color:#fff;background:linear-gradient(135deg,#a50d25 0%,#c8102e 55%,#e0471f 100%);overflow:hidden}
+#hero:after{content:"★";position:absolute;right:6px;top:-14px;font-size:84px;line-height:1;color:var(--y);opacity:.9;transform:rotate(12deg)}
+#hero h1{margin:0;font:600 26px/1.05 Fraunces,Georgia,serif;letter-spacing:-.5px}
+#hero p{margin:4px 0 0;font-size:13px;opacity:.92;letter-spacing:.3px}
+#days{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--sbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:1000;scroll-behavior:smooth;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#days::-webkit-scrollbar{display:none}
+#days button{flex:none;width:54px;border:1px solid var(--ln);background:var(--card);border-radius:16px;padding:7px 0 8px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;scroll-snap-align:center;position:relative;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+#days button small{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+#days button b{font:600 21px/1.1 Fraunces,Georgia,serif}
+#days button.on{background:linear-gradient(160deg,var(--g2),var(--g));border-color:transparent;color:#fff;transform:translateY(-1px);box-shadow:0 6px 14px rgba(14,107,82,.35)}
+#days button.on small{color:#ffffffcc}
+#days button.today:after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--r);box-shadow:0 0 0 2px var(--card)}
+#map{height:44vh;width:100%;position:relative;z-index:0}
 #map .leaflet-tile-pane{filter:saturate(1.35) contrast(1.06) brightness(1.02)}
-#info{padding:12px 14px 4px}
-#info h2{margin:0;font-size:18px}
-#list{padding:0 12px 24px}
-.it{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3dfd5;border-radius:12px;padding:12px;margin-top:8px}
-.it b{flex:1}.it small{color:#6b7770}
-#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0003;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .25s;z-index:2000}
+.leaflet-control-layers{border:0!important;border-radius:14px!important;box-shadow:var(--sh)!important}
+.leaflet-bar a{border-radius:12px}
+#info{position:relative;z-index:500;margin-top:-26px;border-radius:26px 26px 0 0;background:var(--bg);padding:18px 16px 4px;box-shadow:0 -10px 24px rgba(0,0,0,.12)}
+#info h2{margin:0;font:600 24px/1.15 Fraunces,Georgia,serif;letter-spacing:-.3px}
+#info>small{display:block;margin-top:6px;line-height:1.4}
+#list{padding:0 14px 40px;background:var(--bg)}
+.it{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 13px;margin-top:8px;box-shadow:0 2px 8px rgba(22,38,31,.05)}
+.it b{flex:1;font-weight:600}.it small{color:var(--mut)}
+.it .nb{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(160deg,var(--g2),var(--g));color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.it a{color:var(--g);font-size:13px;text-decoration:none;border:1px solid var(--g);border-radius:10px;padding:5px 9px;font-weight:600}
+.leg{margin:2px 0 0 26px;color:var(--mut);font-size:12.5px;padding-left:12px;border-left:2px dashed var(--ln)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;overscroll-behavior:contain;background:var(--sbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(110%);will-change:transform;transition:transform .38s cubic-bezier(.2,.8,.2,1);z-index:2000;color:var(--tx);line-height:1.45}
+#sheet:before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--ln)}
 #sheet.open{transform:none}
-#sheet a{display:inline-block;margin:8px 8px 0 0;background:#1f7a5c;color:#fff;padding:9px 13px;border-radius:10px;text-decoration:none;font-size:14px}
-#sheet .x{float:right;border:0;background:none;font-size:20px}
-.pin{background:#1f7a5c;color:#fff;border-radius:50%;width:30px;height:30px;line-height:26px;text-align:center;font-weight:700;font-size:14px;border:3px solid #fff;box-shadow:0 2px 6px #0006}
-.leg{margin:4px 0 0 18px;color:#6b7770;font-size:13px}
+#sheet h3{font:600 20px/1.2 Fraunces,Georgia,serif}
+#sheet a{display:inline-block;margin:8px 8px 0 0;background:linear-gradient(160deg,var(--g2),var(--g));color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
+#sheet .x{float:right;border:0;background:var(--ln);color:var(--tx);width:30px;height:30px;border-radius:50%;font-size:14px}
+#sheet a[href^="tel:"]{display:inline-block;padding:3px 10px;margin:0 2px;font-size:14px;font-weight:700;color:#fff}
+#sheet ul{padding-left:20px}
+.pin{background:linear-gradient(160deg,#17a37a,#0e6b52);color:#fff;border-radius:50%;width:30px;height:30px;line-height:25px;text-align:center;font-weight:700;font-size:14px;border:3px solid #fff;box-shadow:0 3px 8px #0006}
+.rst{width:30px;height:30px;line-height:27px;text-align:center;font-size:16px;background:#fff;border:1px solid #d6d1c4;border-radius:50%;box-shadow:0 2px 6px #0004}
+.tk{background:var(--soft);border-radius:14px;padding:11px 13px;margin:8px 0;line-height:1.5;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button,.pill{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:22px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 6px rgba(22,38,31,.06)}
+.chips button:active,.pill:active,.it:active{transform:scale(.97)}
+.fx{display:flex;gap:10px;margin:10px 0}.fx label{flex:1;font-size:13px;color:var(--mut)}
+.fx input{width:100%;margin-top:4px;padding:11px;border:1px solid var(--ln);border-radius:12px;font-size:18px;background:var(--card);color:var(--tx)}
+.nx{background:linear-gradient(120deg,var(--g),var(--g2));color:#fff;border-radius:16px;padding:12px 14px;margin:12px 0 4px;cursor:pointer;line-height:1.4;box-shadow:0 6px 16px rgba(14,107,82,.3)}
+.sos{display:flex;gap:8px;margin:10px 0}
+.sos button{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 4px;font-size:13px;line-height:1.5}
 details{margin-top:14px}summary{font-weight:600;padding:6px 2px}
-.it a{color:#1f7a5c;font-size:13px;text-decoration:none;border:1px solid #1f7a5c;border-radius:8px;padding:4px 8px}
-#sheet{max-height:60vh;overflow:auto;overscroll-behavior:contain;will-change:transform;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-#days{scroll-behavior:smooth;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}#days button{scroll-snap-align:center;transition:background .2s,color .2s}
 .it,.leg{animation:in .3s cubic-bezier(.2,.8,.2,1) both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-.pin{animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.pin,.rst{animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
-.tk{background:#eef6f2;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.5;font-size:14px}
-.chips{display:flex;gap:8px;margin-top:10px}
-.chips button,.pill{border:1px solid #1f7a5c;background:#fff;color:#1f7a5c;border-radius:20px;padding:7px 12px;font-size:14px}
-.fx{display:flex;gap:10px;margin:10px 0}.fx label{flex:1;font-size:13px;color:#6b7770}
-.fx input{width:100%;margin-top:4px;padding:10px;border:1px solid #d6d1c4;border-radius:10px;font-size:18px;background:#fff;color:#1d2a26}
-.rst{width:28px;height:28px;line-height:26px;text-align:center;font-size:16px;background:#fff;border:1px solid #d6d1c4;border-radius:50%;box-shadow:0 1px 4px #0003;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
-#sheet ul{padding-left:20px}
 .leaflet-overlay-pane{transition:opacity .3s}
 #map.zm .leaflet-overlay-pane{opacity:0;transition:none}
-.nx{background:#1f7a5c;color:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;line-height:1.4}
-.chips{flex-wrap:wrap}
-.sos{display:flex;gap:8px;margin:10px 0}
-.sos button{flex:1;border:1px solid #d6d1c4;background:#fff;color:#1d2a26;border-radius:12px;padding:12px 4px;font-size:13px;line-height:1.5}
-#sheet a[href^="tel:"]{display:inline-block;padding:3px 10px;margin:0 2px;font-size:14px;font-weight:600;color:#fff}
 </style>
 </head>
 <body>
+<header id="hero"><h1>Vietnam</h1><p>29 dic – 11 gen · Saigon → Hanoi</p></header>
 <div id="days"></div>
 <div id="map"></div>
 <div id="info"></div>
@@ -182,9 +201,11 @@ const ATT='© OpenStreetMap © CARTO';
 const mk=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,keepBuffer:2,updateWhenZooming:false,crossOrigin:true},o));
 const base={
  "🗺️ Mappa":MAPTILER_KEY?mk('https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY,{attribution:'© MapTiler © OpenStreetMap'}):mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}),
+};
+Object.assign(base,{
  "🏙️ Strade":mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,attribution:'Esri, HERE, OpenStreetMap'}),
  "🛰️ Satellite":L.layerGroup([mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,attribution:'Esri, Maxar'}),mk('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18})])
-};
+});
 let bl='🗺️ Mappa';try{bl=localStorage.getItem('vn-base')||bl}catch(e){}
 (base[bl]||base["🗺️ Mappa"]).addTo(map);
 L.control.layers(base,null,{collapsed:true,position:'topright'}).addTo(map);
@@ -235,7 +256,7 @@ function sheet(html){rl.clearLayers();const s=$('sheet');s.innerHTML='<button cl
 async function wx(la,lo){const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=16');return r.json()}
 function weatherSheet(day){
   const k=CITY[day.cy],w=W[k];
-  sheet('<h3 style="margin:0">☀️ Meteo · '+w.n+'</h3><p><b>Di solito tra fine dicembre e gennaio:</b> '+w.t+'<br>'+w.s+'</p><b>Cosa mettere in valigia</b><ul style="margin:6px 0">'+w.a.map(x=>'<li>'+x+'</li>').join('')+'</ul><div id="wf" class="tk">Previsione per questo giorno: controllo…</div><button id="wl" class="pill">📍 Meteo dove sei ora</button><div id="wn" class="tk" style="display:none"></div><small style="color:#6b7770">Valori climatici indicativi, non previsioni.</small>');
+  sheet('<h3 style="margin:0">☀️ Meteo · '+w.n+'</h3><p><b>Di solito tra fine dicembre e gennaio:</b> '+w.t+'<br>'+w.s+'</p><b>Cosa mettere in valigia</b><ul style="margin:6px 0">'+w.a.map(x=>'<li>'+x+'</li>').join('')+'</ul><div id="wf" class="tk">Previsione per questo giorno: controllo…</div><button id="wl" class="pill">📍 Meteo dove sei ora</button><div id="wn" class="tk" style="display:none"></div><small style="color:var(--mut)">Valori climatici indicativi, non previsioni.</small>');
   wx(CC[k][0],CC[k][1]).then(j=>{const i=j.daily.time.indexOf(day.d);
     $('wf').innerHTML=i<0?'Previsione per questo giorno: disponibile solo nei 16 giorni prima della data.':'Previsione per questo giorno: <b>'+Math.round(j.daily.temperature_2m_min[i])+'–'+Math.round(j.daily.temperature_2m_max[i])+' °C</b> · '+WC(j.daily.weather_code[i])+' · pioggia '+j.daily.precipitation_probability_max[i]+'%'}).catch(()=>{$('wf').textContent='Previsione per questo giorno: serve la connessione a internet.'});
   $('wl').onclick=()=>{const n=$('wn');n.style.display='block';n.textContent='Cerco la tua posizione…';
@@ -258,7 +279,7 @@ function closeSheet(){$('sheet').classList.remove('open');rl.clearLayers();if(rm
 document.addEventListener('click',e=>{if($('sheet').classList.contains('open')&&!$('sheet').contains(e.target)&&!(e.target.closest&&e.target.closest('.rst')))closeSheet()},true);
 function restSheet(day){
   const rk=R[CITY[day.cy]];
-  sheet('<h3 style="margin:0">🍜 Dove mangiare a '+rk.n+'</h3>'+rk.l.map((x,i)=>'<div class="it" data-i="'+i+'"><div style="flex:1"><b>'+x[0]+'</b><br><small>'+x[1]+'</small></div><a href="'+gm(x[0]+', '+rk.n)+'" target="_blank" rel="noopener">Mappa</a></div>').join('')+'<p style="color:#6b7770;font-size:13px">Le 🍜 sulla mappa sono posizioni approssimative e non fanno parte del percorso: per il punto esatto usa il pulsante Mappa.</p>');
+  sheet('<h3 style="margin:0">🍜 Dove mangiare a '+rk.n+'</h3>'+rk.l.map((x,i)=>'<div class="it" data-i="'+i+'"><div style="flex:1"><b>'+x[0]+'</b><br><small>'+x[1]+'</small></div><a href="'+gm(x[0]+', '+rk.n)+'" target="_blank" rel="noopener">Mappa</a></div>').join('')+'<p style="color:var(--mut);font-size:13px">Le 🍜 sulla mappa sono posizioni approssimative e non fanno parte del percorso: per il punto esatto usa il pulsante Mappa.</p>');
   rmode=true;const pts=[];
   rk.l.forEach(x=>{if(x[2]){pts.push(x[2]);L.marker(x[2],{icon:L.divIcon({className:'',html:'<div class="rst">🍜</div>',iconSize:[28,28]})}).on('click',()=>card({n:x[0],k:'🍜',x:x[1],q:x[0]+', '+rk.n,c:x[2]})).addTo(rl)}});
   if(pts.length)map.flyToBounds(pts,{padding:[40,40],maxZoom:15,duration:.9});
@@ -305,14 +326,14 @@ async function cen(day){const x=centerOf(day);if(!x.a)return x;const g=await geo
 const pin=(ic,c,o)=>L.marker(c,{icon:L.divIcon({className:'',html:'<div class="rst">'+ic+'</div>',iconSize:[28,28]})}).on('click',()=>card(o)).addTo(rl);
 function sosSheet(day){
   const k=CITY[day.cy],cn=centerOf(day);
-  sheet('<h3 style="margin:0">🆘 SOS · '+W[k].n+'</h3><div class="tk">Polizia <a href="tel:113">113</a> · Vigili del fuoco <a href="tel:114">114</a> · Ambulanza <a href="tel:115">115</a></div><div class="sos"><button id="s1">🏥<br>Ospedali e medici</button><button id="s2">🏛️<br>Ambasciata e consolato</button><button id="s3">🏧<br>ATM</button></div><small style="color:#6b7770">Gli elenchi sono calcolati vicino a: '+cn.n+'</small>');
+  sheet('<h3 style="margin:0">🆘 SOS · '+W[k].n+'</h3><div class="tk">Polizia <a href="tel:113">113</a> · Vigili del fuoco <a href="tel:114">114</a> · Ambulanza <a href="tel:115">115</a></div><div class="sos"><button id="s1">🏥<br>Ospedali e medici</button><button id="s2">🏛️<br>Ambasciata e consolato</button><button id="s3">🏧<br>ATM</button></div><small style="color:var(--mut)">Gli elenchi sono calcolati vicino a: '+cn.n+'</small>');
   $('s1').onclick=()=>sosList('h',day);$('s2').onclick=()=>embSheet(day);$('s3').onclick=()=>sosList('a',day);
 }
 function embSheet(day){
   const k=CITY[day.cy],ks=k=='hcm'?['hcm']:k=='hoian'?['hcm','hn']:['hn'];
   sheet('<button class="pill" id="sb">← SOS</button><h3 style="margin:8px 0 0">🏛️ Ambasciata e consolato</h3>'+(k=='hoian'?'<p>A Hoi An non c\'è una sede italiana: le più vicine sono a Ho Chi Minh e a Hanoi.</p>':k=='nb'||k=='hl'?'<p>Qui non c\'è una sede italiana: la più vicina è l\'ambasciata a Hanoi.</p>':'')
    +ks.map(x=>{const e=E[x];return '<div class="tk"><b>'+e.n+'</b><br>'+e.a+'<br>Tel <a href="tel:'+e.tel[0]+'">'+e.tel[1]+'</a><br>Emergenze per italiani: <a href="tel:'+e.em[0]+'">'+e.em[1]+'</a><br><a href="'+gm(e.a)+'" target="_blank" rel="noopener">Mappa</a> <a href="'+dirTo(e.a)+'" target="_blank" rel="noopener">Indicazioni</a></div>'}).join('')
-   +'<small style="color:#6b7770">Numeri dai siti ufficiali del Ministero degli Esteri: controllali prima di partire. La 🏛️ sulla mappa è approssimativa.</small>');
+   +'<small style="color:var(--mut)">Numeri dai siti ufficiali del Ministero degli Esteri: controllali prima di partire. La 🏛️ sulla mappa è approssimativa.</small>');
   $('sb').onclick=()=>sosSheet(day);
   rmode=true;ks.forEach(x=>{const e=E[x];pin('🏛️',e.c,{n:e.n,k:'🏛️',x:e.a,q:e.a,dst:e.a})});
   map.flyToBounds(ks.map(x=>E[x].c),{padding:[40,40],maxZoom:14,duration:.9});
@@ -329,7 +350,7 @@ async function sosList(type,day,from){
   $('sl').innerHTML='Vicino a <b>'+cn.n+'</b>'+(cn.ok||from?'':' <small>(posizione approssimativa dell\'hotel: usa "Cerca vicino a me" per più precisione)</small>');
   const box=document.createElement('div');$('sl').after(box);rmode=true;
   const cur=type=='h'?HC[kk]||[]:[];
-  if(cur.length){const t=document.createElement('p');t.innerHTML='<b>Consigliati</b> <small style="color:#6b7770">(nomi e indirizzi da fonti pubbliche: verificali prima di partire)</small>';box.append(t);
+  if(cur.length){const t=document.createElement('p');t.innerHTML='<b>Consigliati</b> <small style="color:var(--mut)">(nomi e indirizzi da fonti pubbliche: verificali prima di partire)</small>';box.append(t);
     const xs=cur.map(e=>({n:e[0],sub:e[1]+' · '+e[2],gl:gm(e[0]+', '+e[1]),dst:e[0]+', '+e[1]}));xs.forEach(x=>box.append(mkRow(x)));
     (async()=>{for(const x of xs){const c=await geo(x.dst,CC[kk],40);if(!$('sl'))return;if(c){x.c=c;mkPin(S1.ic,x)}}})()}
   const ck='vn-sos2:'+type+':'+cn.c[0].toFixed(2)+','+cn.c[1].toFixed(2);let els,old=false;
@@ -345,7 +366,7 @@ async function sosList(type,day,from){
       .filter(x=>isFinite(x.c[0])&&x.n&&!BAD.test(x.n)&&!/dent|cosm/.test(x.t['healthcare:speciality']||''))
       .map(x=>({...x,r:x.d+(x.t.amenity=='clinic'?2000:0)-(x.t.emergency=='yes'?1000:0)})).sort((a,b)=>a.r-b.r)
       .filter(x=>{const k=x.n+x.c.map(v=>v.toFixed(4));return seen[k]?0:seen[k]=1}).slice(0,6);
-    t2.innerHTML=L2.length?(old?'Dati salvati (senza connessione). ':'')+'<b>Più vicini</b> <small style="color:#6b7770">(da OpenStreetMap, controlla sempre su Google Maps)</small>':'Nessun risultato nelle vicinanze. '+glk;
+    t2.innerHTML=L2.length?(old?'Dati salvati (senza connessione). ':'')+'<b>Più vicini</b> <small style="color:var(--mut)">(da OpenStreetMap, controlla sempre su Google Maps)</small>':'Nessun risultato nelle vicinanze. '+glk;
     L2.forEach(x=>{const t=x.t,ad=t['addr:full']||[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),q=x.c.join(',');
       const o=type=='h'?{n:x.n,sub:(t.amenity=='hospital'?'Ospedale':'Clinica')+(t.emergency=='yes'?' · pronto soccorso':'')+' · '+fd(x.d)+(t.opening_hours==='24/7'?' · aperto 24 ore':'')+(ad?' · '+ad:''),gl:gpl(x.n,x.c),dst:x.n+', '+(ad?ad+', ':'')+CITYN[kk]}
         :{n:x.n,sub:'ATM · '+fd(x.d),gl:gpl(x.n=='ATM'?'ATM':x.n+' ATM',x.c),dst:q};
@@ -365,13 +386,13 @@ function show(i){
   a.forEach(it=>{if(it.rt){it.pl&&layer.removeLayer(it.pl);it.pl=L.polyline([it.p.c,...it.rt.map(r=>[r[0],r[1]]),it.c],{color:'#c2410c',weight:4}).addTo(layer);it.rt.forEach(r=>{if(r[2])L.circleMarker([r[0],r[1]],{radius:5,color:'#c2410c',fillColor:'#fff',fillOpacity:1,weight:2}).bindTooltip(r[2]).addTo(layer)})}});
   const pts=a.flatMap(x=>[x.c,...(x.rt||[]).map(r=>[r[0],r[1]])]);
   view=pts;if(first){map.fitBounds(pts,{padding:[40,40],maxZoom:13,animate:false});first=false}else map.flyToBounds(pts,{padding:[40,40],maxZoom:13,duration:1.1});
-  $('info').innerHTML='<h2>'+lab(day.d)+' · '+day.t+'</h2><div id="nx" class="nx" style="display:none"></div><small style="color:#6b7770">✓ = durata calcolata sul percorso stradale (la seconda cifra include il traffico). Le altre sono stime: tocca una tappa → Indicazioni per i tempi aggiornati.</small><div class="chips">'+(CITY[day.cy]?'<button id="bw">☀️ Meteo</button>':'')+(R[CITY[day.cy]]?'<button id="br">🍜 Ristoranti</button>':'')+'<button id="bf">💱 Valuta</button>'+(CITY[day.cy]?'<button id="bs">🆘 SOS</button>':'')+'</div>';
+  $('info').innerHTML='<h2>'+lab(day.d)+' · '+day.t+'</h2><div id="nx" class="nx" style="display:none"></div><small style="color:var(--mut)">✓ = durata calcolata sul percorso stradale (la seconda cifra include il traffico). Le altre sono stime: tocca una tappa → Indicazioni per i tempi aggiornati.</small><div class="chips">'+(CITY[day.cy]?'<button id="bw">☀️ Meteo</button>':'')+(R[CITY[day.cy]]?'<button id="br">🍜 Ristoranti</button>':'')+'<button id="bf">💱 Valuta</button>'+(CITY[day.cy]?'<button id="bs">🆘 SOS</button>':'')+'</div>';
   if($('bw'))$('bw').onclick=()=>weatherSheet(day);if($('br'))$('br').onclick=()=>restSheet(day);$('bf').onclick=fxSheet;if($('bs'))$('bs').onclick=()=>sosSheet(day);nxItems=a;updNx();
   const ls=$('list');ls.innerHTML='';
   a.forEach((it,ix)=>{
     if(it.p&&it.m){const g=document.createElement('div');g.className='leg';g.textContent='↓ '+it.m;it.g=g;ls.appendChild(g)}
     const e=document.createElement('div');e.className='it';e.style.animationDelay=Math.min(ix*30,300)+'ms';
-    e.innerHTML='<span>'+it.k+'</span><b>'+it.n+(it.lk?' 🎟️':'')+'</b><small>'+(it.t||'')+'</small>';
+    e.innerHTML='<span class="nb">'+(ix+1)+'</span><b>'+(it.k=='🏨'?'🏨 ':'')+it.n+(it.lk?' 🎟️':'')+'</b><small>'+(it.t||'')+'</small>';
     e.onclick=()=>{card(it);map.flyTo(it.c,14,{duration:.8})};ls.appendChild(e)});
   const s=S[day.sg];
   if(s){const d=document.createElement('details');d.open=a.filter(x=>x.k=='📍').length<2;
@@ -384,7 +405,7 @@ function card(it){
   $('sheet').innerHTML='<button class="x" onclick="closeSheet()">✕</button><h3 style="margin:0">'+it.k+' '+it.n+'</h3>'+(it.t?'<p><b>Orario:</b> '+it.t+'</p>':'')+(it.p&&it.m?'<p><b>Spostamento da '+it.p.n+':</b> '+(it.rm?it.rm+' (calcolato sul percorso stradale)':it.m)+'</p>':'')+(it.x?'<p>'+it.x+'</p>':'')+(it.tk?'<div class="tk">'+it.tk.join('<br>')+'</div>':'')+lk(it.gl||gm(it.q),'Apri su Google Maps')+(it.p&&it.m&&!/volo|treno/i.test(it.m)?lk(dir(it.p.q,it.q,it.m),'Indicazioni'):'')+(it.b?lk(it.b,'Apri su Booking'):'')+(it.lk?lk(it.lk[1],'🎟️ '+it.lk[0]):'')+(it.dst?lk(dirTo(it.dst),'🧭 Indicazioni da dove sei'):'');
   $('sheet').classList.add('open');
 }
-D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=lab(d.d);b.onclick=()=>show(i);$('days').appendChild(b)});
+D.forEach((d,i)=>{const b=document.createElement('button'),dt=new Date(d.d+'T12:00');b.innerHTML='<small>'+dt.toLocaleDateString('it-IT',{weekday:'short'}).replace('.','')+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString('it-IT',{month:'short'}).replace('.','')+'</small>';if(d.d===todayIso())b.className='today';b.onclick=()=>show(i);$('days').appendChild(b)});
 const t=todayIso(),s=D.findIndex(d=>d.d===t);
 show(s<0?0:s);
 setTimeout(()=>map.invalidateSize(),200);
