@@ -58,7 +58,10 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;backgrou
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;overscroll-behavior:contain;background:var(--sbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(110%);will-change:transform;transition:transform .38s cubic-bezier(.2,.8,.2,1);z-index:2000;color:var(--tx);line-height:1.45}
 #sheet:before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--ln)}
 #sheet.open{transform:none}
-#sheet.open.peek{transform:translateY(calc(100% - 74px));overflow:hidden;cursor:pointer}
+#sheet.open:not(.full){max-height:38vh}
+#sheet.open.peek{transform:translateY(calc(100% - 56px));overflow:hidden;cursor:pointer}
+body.sh #info,body.sh #list{display:none}
+#map{transition:none}
 .htl{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--gold);display:grid;place-items:center;font-size:19px;box-shadow:0 3px 8px #0006}
 .pin{position:relative}.pin .hb{position:absolute;right:-9px;top:-11px;font-style:normal;font-size:15px;background:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;box-shadow:0 1px 4px #0005}
 #sheet h3{font:600 20px/1.2 Fraunces,Georgia,serif}
@@ -146,7 +149,7 @@ const D=[
 {d:"2027-01-02",t:"Hoi An e dintorni",cy:"Hoi An",sg:"hoian",s:[
 {h:"hoian"},
 {n:"Foresta di cocco di Bay Mau (Cam Thanh)",c:[15.8667,108.375],m:"Circa 20 min in taxi/Grab",x:"Area protetta con canali di palme d'acqua: giro sulle barche a forma di noce di cocco"},
-{n:"Risaie di Cam Chau",c:[15.883,108.344],m:"Circa 15 min in taxi/Grab",x:"Raggiungibili in Grab, scooter o bici. Pranzo da Roving Chill House"},
+{n:"Risaie di Cam Chau",c:[15.8885,108.339],gl:"https://www.google.com/maps/search/?api=1&query=15.8885,108.339",m:"Circa 15 min in taxi/Grab",x:"Raggiungibili in Grab, scooter o bici. Pranzo da Roving Chill House"},
 {n:"Città vecchia e fiume Thu Bon",c:[15.8772,108.3275],m:"Circa 10–15 min in taxi/Grab",x:"Nel pomeriggio, poi la sera per lo spettacolo delle lanterne. Cena da Home Taste"}]},
 {d:"2027-01-03",t:"Hoi An e treno notturno",cy:"Hoi An",sg:"hoian",s:[
 {h:"hoian"},
@@ -272,7 +275,7 @@ async function enrich(a,i){
 async function warm(){for(let i=0;i<D.length;i++){const a=items(D[i]);for(let j=1;j<a.length;j++){a[j].p=a[j-1];if(road(a[j]))try{await leg(a[j-1],a[j])}catch(e){}}}}
 const rl=L.layerGroup().addTo(map);
 const WC=c=>c==0?'Sereno':c<=2?'Poco nuvoloso':c==3?'Coperto':c<=48?'Nebbia':c<=57?'Pioviggine':c<=67?'Pioggia':c<=77?'Neve':c<=82?'Rovesci':'Temporale';
-function sheet(html){rl.clearLayers();const s=$('sheet');s.innerHTML='<button class="x" onclick="closeSheet()">✕</button>'+html;s.classList.remove('peek');s.scrollTop=0;s.classList.add('open')}
+function sheet(html){rl.clearLayers();const s=$('sheet');s.innerHTML='<button class="x" onclick="closeSheet()">✕</button>'+html;openSheet()}
 async function wx(la,lo){const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=16');return r.json()}
 function weatherSheet(day){
   const k=CITY[day.cy],w=W[k];
@@ -295,10 +298,15 @@ function fxSheet(){
   fxLoad().then(()=>{info();if($('fe').value)$('fe').oninput()});
 }
 let rmode=false,view=null;
-function closeSheet(){$('sheet').classList.remove('open','peek');rl.clearLayers();if(rmode&&view)map.flyToBounds(view,{padding:[40,40],maxZoom:13,duration:.9});rmode=false}
+function layoutMap(){const s=$('sheet'),m=$('map');if(!document.body.classList.contains('sh')){m.style.height='';map.invalidateSize();return}
+  const hs=s.classList.contains('peek')?56:s.offsetHeight,top=m.getBoundingClientRect().top+window.scrollY;
+  m.style.height=Math.max(180,window.innerHeight-top-hs)+'px';map.invalidateSize()}
+function openSheet(){const s=$('sheet');window.scrollTo({top:0});s.classList.remove('peek','full');s.scrollTop=0;document.body.classList.add('sh');s.classList.add('open');layoutMap()}
+function closeSheet(){$('sheet').classList.remove('open','peek','full');document.body.classList.remove('sh');layoutMap();rl.clearLayers();if(rmode&&view)map.flyToBounds(view,{padding:[40,40],maxZoom:13,duration:.9});rmode=false}
 document.addEventListener('click',e=>{if($('sheet').classList.contains('open')&&!$('sheet').contains(e.target)&&!$('sheet').classList.contains('peek')&&!(e.target.closest&&e.target.closest('.rst')))peekSheet()},true);
-function peekSheet(){const s=$('sheet');s.scrollTop=0;s.classList.add('peek')}
-$('sheet').addEventListener('click',e=>{const s=$('sheet');if(s.classList.contains('peek')&&!e.target.closest('.x')){e.preventDefault();e.stopPropagation();s.classList.remove('peek')}},true);
+function peekSheet(){const s=$('sheet');s.scrollTop=0;s.classList.remove('full');s.classList.add('peek');layoutMap()}
+$('sheet').addEventListener('click',e=>{const s=$('sheet');if(e.target.closest('.x'))return;if(s.classList.contains('peek')){e.preventDefault();e.stopPropagation();s.classList.remove('peek');layoutMap();return}
+  if(e.clientY-s.getBoundingClientRect().top<40){e.preventDefault();e.stopPropagation();s.classList.toggle('full');layoutMap()}},true);
 function restSheet(day){
   const rk=R[CITY[day.cy]];
   sheet('<h3 style="margin:0">🍜 Dove mangiare a '+rk.n+'</h3>'+rk.l.map((x,i)=>'<div class="it rr" data-i="'+i+'"><span class="em">'+(/caff|coffee|café/i.test(x[0])?'☕':/bánh mì|banh mi/i.test(x[0])?'🥖':'🍜')+'</span><div style="flex:1"><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></div><a href="'+gm(qn(x[0],rk.n))+'" target="_blank" rel="noopener">Mappa</a></div>').join('')+'<p style="color:var(--mut);font-size:13px">Le 🍜 sulla mappa sono posizioni approssimative e non fanno parte del percorso: per il punto esatto usa il pulsante Mappa.</p>');
@@ -427,7 +435,7 @@ function show(i){
 function card(it){
   const lk=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
   $('sheet').innerHTML='<button class="x" onclick="closeSheet()">✕</button><h3 style="margin:0">'+it.k+' '+it.n+'</h3>'+(it.t?'<p><b>Orario:</b> '+it.t+'</p>':'')+(it.p&&it.m?'<p><b>Spostamento da '+it.p.n+':</b> '+(it.rm?it.rm+' (calcolato sul percorso stradale)':it.m)+'</p>':'')+(it.x?'<p>'+it.x+'</p>':'')+(it.tk?'<div class="tk">'+it.tk.join('<br>')+'</div>':'')+lk(it.gl||(it.c&&it.k!=='🏨'?gq(it.q,it.c):gm(it.q)),'Apri su Google Maps')+(it.p&&it.m&&!/volo|treno/i.test(it.m)?lk(dir(it.p.q,it.q,it.m),'Indicazioni'):'')+(it.b?lk(it.b,'Apri su Booking'):'')+(it.lk?lk(it.lk[1],'🎟️ '+it.lk[0]):'')+(it.dst?lk(dirTo(it.dst),'🧭 Indicazioni da dove sei'):'');
-  $('sheet').classList.remove('peek');$('sheet').scrollTop=0;$('sheet').classList.add('open');
+  openSheet();
 }
 D.forEach((d,i)=>{const b=document.createElement('button'),dt=new Date(d.d+'T12:00');b.innerHTML='<small>'+dt.toLocaleDateString('it-IT',{weekday:'short'}).replace('.','')+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString('it-IT',{month:'short'}).replace('.','')+'</small>';if(d.d===todayIso())b.className='today';b.onclick=()=>show(i);$('days').appendChild(b)});
 const t=todayIso(),s=D.findIndex(d=>d.d===t);
@@ -435,9 +443,12 @@ show(s<0?0:s);
 setTimeout(()=>map.invalidateSize(),200);
 warm();fxLoad();setInterval(updNx,30000);
 (()=>{let y=0;const s=$('sheet');
-s.addEventListener('touchstart',e=>{y=e.touches[0].clientY;s.style.transition='none'},{passive:true});
+let hd=false;s.addEventListener('touchstart',e=>{y=e.touches[0].clientY;hd=y-s.getBoundingClientRect().top<44;s.style.transition='none'},{passive:true});
 s.addEventListener('touchmove',e=>{const d=e.touches[0].clientY-y;if(d>0&&s.scrollTop<=0)s.style.transform='translateY('+d+'px)'},{passive:true});
-s.addEventListener('touchend',e=>{s.style.transition='';s.style.transform='';const dy=e.changedTouches[0].clientY-y;if(s.classList.contains('peek')){if(dy<-30)s.classList.remove('peek')}else if(dy>80&&s.scrollTop<=0)peekSheet()});})();
+s.addEventListener('touchend',e=>{s.style.transition='';s.style.transform='';const dy=e.changedTouches[0].clientY-y;
+  if(s.classList.contains('peek')){if(dy<-30){s.classList.remove('peek');layoutMap()}}
+  else if(dy>80&&s.scrollTop<=0){if(s.classList.contains('full')){s.classList.remove('full');layoutMap()}else peekSheet()}
+  else if(dy<-50&&hd&&!s.classList.contains('full')){s.classList.add('full');layoutMap()}});})();
 
 (()=>{const T=['auto','light','dark'],LB={auto:'🌓 Auto',light:'☀️ Chiaro',dark:'🌙 Scuro'};let t='auto';try{t=localStorage.getItem('vn-theme')||'auto'}catch(e){}
 const ap=()=>{const r=document.documentElement;if(t=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);$('tg').textContent=LB[t]};
