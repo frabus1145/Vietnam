@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Vietnam 2026/27</title>
+<script>try{var __t=localStorage.getItem('vn-theme');if(__t&&__t!='auto')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script><title>Vietnam 2026/27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,12 +16,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#fbf4e2;--card:#fffdf7;--tx:#16261f;--mut:#6a7a72;--ln:#e6dfcf;--g:#c8102e;--g2:#e0471f;--on:#fff;--gold:#f5b800;--r:#c8102e;--y:#f5b800;--soft:#f7e9c4;--sh:0 6px 20px rgba(22,38,31,.10);--sbg:rgba(255,255,255,.92)}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#182326;--tx:#e9f1ec;--mut:#8da198;--ln:#26373a;--g:#e0475f;--g2:#f0804f;--soft:#2b2a1a;--sh:0 6px 20px rgba(0,0,0,.45);--sbg:rgba(24,35,38,.94)}
-#map .leaflet-tile-pane{filter:brightness(.82) contrast(1.05)!important}}
+:root[data-theme=dark]{--bg:#0f1719;--card:#182326;--tx:#e9f1ec;--mut:#8da198;--ln:#26373a;--soft:#2b2a1a;--sh:0 6px 20px rgba(0,0,0,.45);--sbg:rgba(24,35,38,.94);color-scheme:dark}
+:root[data-theme=dark] #map .leaflet-tile-pane{filter:brightness(.82) contrast(1.05)!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1719;--card:#182326;--tx:#e9f1ec;--mut:#8da198;--ln:#26373a;--soft:#2b2a1a;--sh:0 6px 20px rgba(0,0,0,.45);--sbg:rgba(24,35,38,.94);color-scheme:dark}
+:root:not([data-theme=light]) #map .leaflet-tile-pane{filter:brightness(.82) contrast(1.05)!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
 #hero{position:relative;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px;color:#fff;background:linear-gradient(135deg,#a50d25 0%,#c8102e 55%,#e0471f 100%);overflow:hidden}
 #hero:after{content:"★";position:absolute;right:6px;top:-14px;font-size:84px;line-height:1;color:var(--y);opacity:.9;transform:rotate(12deg)}
+#tg{position:absolute;right:14px;bottom:10px;z-index:2;border:0;border-radius:18px;background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;backdrop-filter:blur(6px)}
 #hero h1{margin:0;font:600 26px/1.05 Fraunces,Georgia,serif;letter-spacing:-.5px}
 #hero p{margin:0 0 2px;font-size:12px;opacity:.92;letter-spacing:1px;text-transform:uppercase}
 #days{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--sbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:1000;scroll-behavior:smooth;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -55,6 +58,9 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;backgrou
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;overscroll-behavior:contain;background:var(--sbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(110%);will-change:transform;transition:transform .38s cubic-bezier(.2,.8,.2,1);z-index:2000;color:var(--tx);line-height:1.45}
 #sheet:before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--ln)}
 #sheet.open{transform:none}
+#sheet.open.peek{transform:translateY(calc(100% - 74px));overflow:hidden;cursor:pointer}
+.htl{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--gold);display:grid;place-items:center;font-size:19px;box-shadow:0 3px 8px #0006}
+.pin{position:relative}.pin .hb{position:absolute;right:-9px;top:-11px;font-style:normal;font-size:15px;background:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;box-shadow:0 1px 4px #0005}
 #sheet h3{font:600 20px/1.2 Fraunces,Georgia,serif}
 #sheet a{display:inline-block;margin:8px 8px 0 0;background:linear-gradient(160deg,var(--g2),var(--g));color:var(--on);padding:10px 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
 #sheet .x{float:right;border:0;background:var(--ln);color:var(--tx);width:30px;height:30px;border-radius:50%;font-size:14px}
@@ -81,7 +87,7 @@ details{margin-top:14px}summary{font-weight:600;padding:6px 2px}
 </style>
 </head>
 <body>
-<header id="hero"><p id="hp">Vietnam · 29 dic – 11 gen</p><h1 id="hh">Vietnam</h1></header>
+<header id="hero"><p id="hp">Vietnam · 29 dic – 11 gen</p><h1 id="hh">Vietnam</h1><button id="tg" aria-label="Cambia tema"></button></header>
 <div id="days"></div>
 <div id="map"></div>
 <div id="info"></div>
@@ -91,10 +97,10 @@ details{margin-top:14px}summary{font-weight:600;padding:6px 2px}
 <script>
 // Coordinate approssimative: per la posizione esatta usa il pulsante "Apri su Google Maps".
 const H={
-g8:{n:"g8 center hotel saigon",a:"157 Pasteur, Xuan Hoa, Ho Chi Minh City, Vietnam",c:[10.7845,106.6905],b:"https://www.booking.com/hotel/vn/amm-saigon.it.html"},
-hoian:{n:"TNT Villa",a:"100 Tran Hung Dao, Cam Pho, Hoi An, Vietnam",c:[15.874,108.335],b:"https://www.booking.com/hotel/vn/hoi-an-t-amp-t-villa.it.html"},
-nb:{n:"Charm Trang An Retreat",a:"Khê Hạ, Hoa Lư, Ninh Bình, 430000 Ninh Binh, Vietnam",c:[20.25,105.9],b:"https://www.booking.com/hotel/vn/charm-trang-an-retreat-ninh-binh.it.html"},
-hn:{n:"Tranquility Boutique Homestay",a:"86 Phố Hàng Buồm, Hoan Kiem, Hanoi, Vietnam",c:[21.0348,105.8525],b:"https://www.booking.com/hotel/vn/tranquility-stay.it.html"}
+g8:{n:"g8 center hotel saigon",q:"G8 Center Hotel Saigon, 157 Pasteur, Ho Chi Minh City",a:"157 Pasteur, Xuan Hoa, Ho Chi Minh City, Vietnam",c:[10.7845,106.6905],b:"https://www.booking.com/hotel/vn/amm-saigon.it.html"},
+hoian:{n:"TNT Villa",q:"Hoi An TNT Villa, 100 Tran Hung Dao, Hoi An",a:"100 Tran Hung Dao, Cam Pho, Hoi An, Vietnam",c:[15.874,108.335],b:"https://www.booking.com/hotel/vn/hoi-an-t-amp-t-villa.it.html"},
+nb:{n:"Charm Trang An Retreat",q:"Charm Trang An Retreat, Khê Hạ, Hoa Lư, Ninh Bình, 430000, Vietnam",a:"Khê Hạ, Hoa Lư, Ninh Bình, 430000 Ninh Binh, Vietnam",c:[20.25,105.9],b:"https://www.booking.com/hotel/vn/charm-trang-an-retreat-ninh-binh.it.html"},
+hn:{n:"Tranquility Boutique Homestay",q:"Tranquility Stay Old Quarter, 86 Hang Buom, Hanoi",a:"86 Phố Hàng Buồm, Hoan Kiem, Hanoi, Vietnam",c:[21.0348,105.8525],b:"https://www.booking.com/hotel/vn/tranquility-stay.it.html"}
 };
 const MXP={n:"Aeroporto di Malpensa",c:[45.63,8.723],q:"Milano Malpensa Airport"},
 HKG={n:"Aeroporto di Hong Kong",c:[22.308,113.918],q:"Hong Kong International Airport"},
@@ -201,7 +207,7 @@ nb:{n:"Ninh Binh",l:[["Dê núi (capra di montagna)","Il piatto tipico di Ninh B
 hn:{n:"Hanoi",l:[["Bún Chả Hương Liên","Il locale del bun cha dove mangiarono Obama e Anthony Bourdain (24 Lê Văn Hưu)",[21.0182,105.8497]],["Phở Gia Truyền Bát Đàn","Pho storico e semplice (49 Bát Đàn)",[21.0343,105.8467]],["Chả Cá Thăng Long","Il pesce alla piastra con aneto, tipico di Hanoi (21 Đường Thành)",[21.0341,105.8456]],["Cafè Giang","L'egg coffee originale (dal tuo programma)",[21.0335,105.8525]],["The Note Coffee","Il bar coi post-it (dal tuo programma)",[21.0338,105.8534]]]}
 };
 const $=i=>document.getElementById(i);
-const CCOL={hcm:['#e8742a','#f59a4d','#fff'],hoian:['#d99a00','#f5b800','#3b2a05'],nb:['#3f9b5a','#5fbf7a','#fff'],hl:['#2b79b8','#4a9ad8','#fff'],hn:['#c8102e','#e0471f','#fff']};
+const CCOL={hcm:['#d6247f','#ee5aa5','#fff'],hoian:['#d99a00','#f5b800','#3b2a05'],nb:['#3f9b5a','#5fbf7a','#fff'],hl:['#2b79b8','#4a9ad8','#fff'],hn:['#c8102e','#e0471f','#fff']};
 let PC='#c8102e';
 function theme(day){const c=CCOL[CITY[day.cy]]||CCOL.hn,r=document.documentElement.style;r.setProperty('--g',c[0]);r.setProperty('--g2',c[1]);r.setProperty('--on',c[2]);PC=c[0];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c[0]}
 const map=L.map('map',{zoomSnap:.25,zoomDelta:.5}).setView([16,106],5);
@@ -222,14 +228,18 @@ L.control.layers(base,null,{collapsed:true,position:'topright'}).addTo(map);
 map.on('baselayerchange',e=>{try{localStorage.setItem('vn-base',e.name)}catch(_){}});
 const layer=L.layerGroup().addTo(map);
 map.on('zoomstart',()=>$('map').classList.add('zm'));map.on('zoomend',()=>setTimeout(()=>$('map').classList.remove('zm'),60));
+const QM={"Basilica di Notre-Dame":"Notre-Dame Cathedral Basilica of Saigon","Ufficio Postale Centrale":"Saigon Central Post Office","Mercato di Ben Thanh":"Ben Thanh Market, Ho Chi Minh City","Nguyễn Huệ Walking Street":"Nguyen Hue Walking Street, Ho Chi Minh City","Vinhomes Central Park":"Vinhomes Central Park, Binh Thanh, Ho Chi Minh City","Saigon Japan Town":"Saigon Japan Town, Ho Chi Minh City","Tunnel di Cu Chi":"Cu Chi Tunnels, Ho Chi Minh City","Delta del Mekong (My Tho)":"My Tho, Tien Giang, Vietnam","Ponte Coperto Giapponese (Chua Cau)":"Japanese Covered Bridge, Hoi An","Sala Assemblee Phuoc Kien":"Phuc Kien Assembly Hall, Hoi An","Fiume Thu Bon":"Thu Bon River, Hoi An","Mercato notturno di An Hoi":"Hoi An Night Market","Foresta di cocco di Bay Mau (Cam Thanh)":"Bay Mau Coconut Forest, Cam Thanh, Hoi An","Risaie di Cam Chau":"Cẩm Châu, Hội An, Quảng Nam, Vietnam","Città vecchia e fiume Thu Bon":"Hoi An Ancient Town","Stazione di Da Nang":"Da Nang Railway Station","Stazione di Ninh Binh":"Ninh Binh Railway Station","Trang An":"Trang An Scenic Landscape Complex, Ninh Binh","Hang Mua (Mua Cave)":"Hang Mua Viewpoint, Ninh Binh","Pagoda di Bich Dong":"Bich Dong Pagoda, Ninh Binh","Tuan Chau Marina":"Tuan Chau Marina, Ha Long","Baia di Lan Ha":"Lan Ha Bay, Vietnam","Pagoda Tran Quoc":"Tran Quoc Pagoda, Hanoi","Mausoleo di Ho Chi Minh":"Ho Chi Minh Mausoleum, Hanoi","Pagoda Chua Mot Cot":"One Pillar Pagoda, Hanoi","Tempio della Letteratura":"Temple of Literature, Hanoi","Southern Train Street":"Train Street, Hanoi","Cattedrale di San Giuseppe":"St. Joseph's Cathedral, Hanoi","Tempio Ngoc Son":"Ngoc Son Temple, Hanoi","The Note Coffee":"The Note Coffee, Hanoi","Teatro delle marionette sull'acqua Thang Long":"Thang Long Water Puppet Theatre, Hanoi","Cafè Giang":"Cafe Giang, Hanoi",
+"Museo dei Residuati Bellici":"War Remnants Museum, Ho Chi Minh City","Palazzo dell'Indipendenza":"Independence Palace, Ho Chi Minh City","Pagoda dell'Imperatore di Giada":"Jade Emperor Pagoda, Ho Chi Minh City","Cholon e Mercato Binh Tay":"Binh Tay Market, Ho Chi Minh City","Bitexco Financial Tower":"Bitexco Financial Tower, Ho Chi Minh City","Biglietto cumulativo della città vecchia":"Hoi An Ancient Town ticket office","Spiaggia di An Bang":"An Bang Beach, Hoi An","Villaggio di Tra Que":"Tra Que Vegetable Village, Hoi An","Santuario di My Son":"My Son Sanctuary, Quang Nam","White Rose e Cao Lau":"White Rose Restaurant, Hoi An","Hoa Lu, antica capitale":"Hoa Lu Ancient Capital, Ninh Binh","Pagoda di Bai Dinh":"Bai Dinh Pagoda, Ninh Binh","Giro in barca a Tam Coc":"Tam Coc, Ninh Binh","Riserva di Van Long":"Van Long Nature Reserve, Ninh Binh","Parco nazionale di Cuc Phuong":"Cuc Phuong National Park, Vietnam","Prigione di Hoa Lo":"Hoa Lo Prison Museum, Hanoi","Bun cha e pho nel Quartiere Vecchio":"Bun cha Old Quarter, Hanoi","Ponte Long Bien":"Long Bien Bridge, Hanoi","Mercato notturno del weekend":"Hanoi Weekend Night Market","Museo di Etnologia":"Vietnam Museum of Ethnology, Hanoi"};
+const qn=(n,c)=>QM[n]||n+(c?', '+c:'')+', Vietnam';
+const gq=(q,c)=>'https://www.google.com/maps/search/'+encodeURIComponent(q)+(c?'/@'+c[0]+','+c[1]+',16z':'');
 const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const lab=d=>new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'});
 const dir=(a,b,m)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)+'&travelmode='+(/piedi/.test(m)?'walking':'driving');
 const photo=q=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
 function items(day){
   return day.s.map(x=>{
-    if(x.h){const k=H[x.h];return {n:k.n,c:k.c,x:x.x?x.x+' · '+k.a:k.a,k:'🏨',q:k.a,b:k.b,m:x.m,t:x.t,lk:x.lk}}
-    return {...x,k:'📍',q:x.q||x.n+(day.cy?', '+day.cy:'')};
+    if(x.h){const k=H[x.h];return {n:k.n,c:k.c,x:x.x?x.x+' · '+k.a:k.a,k:'🏨',q:k.q||k.a,b:k.b,m:x.m,t:x.t,lk:x.lk}}
+    return {...x,k:'📍',q:x.q||qn(x.n,day.cy)};
   });
 }
 let cur=-1,first=true;
@@ -262,7 +272,7 @@ async function enrich(a,i){
 async function warm(){for(let i=0;i<D.length;i++){const a=items(D[i]);for(let j=1;j<a.length;j++){a[j].p=a[j-1];if(road(a[j]))try{await leg(a[j-1],a[j])}catch(e){}}}}
 const rl=L.layerGroup().addTo(map);
 const WC=c=>c==0?'Sereno':c<=2?'Poco nuvoloso':c==3?'Coperto':c<=48?'Nebbia':c<=57?'Pioviggine':c<=67?'Pioggia':c<=77?'Neve':c<=82?'Rovesci':'Temporale';
-function sheet(html){rl.clearLayers();const s=$('sheet');s.innerHTML='<button class="x" onclick="closeSheet()">✕</button>'+html;s.classList.add('open')}
+function sheet(html){rl.clearLayers();const s=$('sheet');s.innerHTML='<button class="x" onclick="closeSheet()">✕</button>'+html;s.classList.remove('peek');s.scrollTop=0;s.classList.add('open')}
 async function wx(la,lo){const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=16');return r.json()}
 function weatherSheet(day){
   const k=CITY[day.cy],w=W[k];
@@ -285,13 +295,15 @@ function fxSheet(){
   fxLoad().then(()=>{info();if($('fe').value)$('fe').oninput()});
 }
 let rmode=false,view=null;
-function closeSheet(){$('sheet').classList.remove('open');rl.clearLayers();if(rmode&&view)map.flyToBounds(view,{padding:[40,40],maxZoom:13,duration:.9});rmode=false}
-document.addEventListener('click',e=>{if($('sheet').classList.contains('open')&&!$('sheet').contains(e.target)&&!(e.target.closest&&e.target.closest('.rst')))closeSheet()},true);
+function closeSheet(){$('sheet').classList.remove('open','peek');rl.clearLayers();if(rmode&&view)map.flyToBounds(view,{padding:[40,40],maxZoom:13,duration:.9});rmode=false}
+document.addEventListener('click',e=>{if($('sheet').classList.contains('open')&&!$('sheet').contains(e.target)&&!$('sheet').classList.contains('peek')&&!(e.target.closest&&e.target.closest('.rst')))peekSheet()},true);
+function peekSheet(){const s=$('sheet');s.scrollTop=0;s.classList.add('peek')}
+$('sheet').addEventListener('click',e=>{const s=$('sheet');if(s.classList.contains('peek')&&!e.target.closest('.x')){e.preventDefault();e.stopPropagation();s.classList.remove('peek')}},true);
 function restSheet(day){
   const rk=R[CITY[day.cy]];
-  sheet('<h3 style="margin:0">🍜 Dove mangiare a '+rk.n+'</h3>'+rk.l.map((x,i)=>'<div class="it rr" data-i="'+i+'"><span class="em">'+(/caff|coffee|café/i.test(x[0])?'☕':/bánh mì|banh mi/i.test(x[0])?'🥖':'🍜')+'</span><div style="flex:1"><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></div><a href="'+gm(x[0]+', '+rk.n)+'" target="_blank" rel="noopener">Mappa</a></div>').join('')+'<p style="color:var(--mut);font-size:13px">Le 🍜 sulla mappa sono posizioni approssimative e non fanno parte del percorso: per il punto esatto usa il pulsante Mappa.</p>');
+  sheet('<h3 style="margin:0">🍜 Dove mangiare a '+rk.n+'</h3>'+rk.l.map((x,i)=>'<div class="it rr" data-i="'+i+'"><span class="em">'+(/caff|coffee|café/i.test(x[0])?'☕':/bánh mì|banh mi/i.test(x[0])?'🥖':'🍜')+'</span><div style="flex:1"><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></div><a href="'+gm(qn(x[0],rk.n))+'" target="_blank" rel="noopener">Mappa</a></div>').join('')+'<p style="color:var(--mut);font-size:13px">Le 🍜 sulla mappa sono posizioni approssimative e non fanno parte del percorso: per il punto esatto usa il pulsante Mappa.</p>');
   rmode=true;const pts=[];
-  rk.l.forEach(x=>{if(x[2]){pts.push(x[2]);L.marker(x[2],{icon:L.divIcon({className:'',html:'<div class="rst">🍜</div>',iconSize:[28,28]})}).on('click',()=>card({n:x[0],k:'🍜',x:x[1],q:x[0]+', '+rk.n,c:x[2]})).addTo(rl)}});
+  rk.l.forEach(x=>{if(x[2]){pts.push(x[2]);L.marker(x[2],{icon:L.divIcon({className:'',html:'<div class="rst">🍜</div>',iconSize:[28,28]})}).on('click',()=>card({n:x[0],k:'🍜',x:x[1],q:qn(x[0],rk.n),c:x[2]})).addTo(rl)}});
   if(pts.length)map.flyToBounds(pts,{padding:[40,40],maxZoom:15,duration:.9});
   document.querySelectorAll('#sheet .it').forEach(e=>{const x=rk.l[e.dataset.i];if(x&&x[2])e.onclick=ev=>{if(ev.target.tagName!='A')map.flyTo(x[2],16,{duration:.7})}});
 }
@@ -333,7 +345,7 @@ async function geo(q,near,km){const k='vn-geo:'+q;try{const c=JSON.parse(localSt
   return null}
 function centerOf(day){if(day.cy==='Ha Long')return{c:MAR.c,n:MAR.n};const s=day.s.find(y=>y.h),k=s&&H[s.h];if(k)return{c:k.c,n:k.n,a:k.a};const x=items(day)[0];return{c:x.c,n:x.n}}
 async function cen(day){const x=centerOf(day);if(!x.a)return x;const g=await geo(x.a,x.c,6);return g?{c:g,n:x.n,ok:1}:x}
-const pin=(ic,c,o)=>L.marker(c,{icon:L.divIcon({className:'',html:'<div class="rst">'+ic+'</div>',iconSize:[28,28]})}).on('click',()=>card(o)).addTo(rl);
+const pin=(ic,c,o)=>(window.scrollTo({top:0,behavior:'smooth'}),0)||L.marker(c,{icon:L.divIcon({className:'',html:'<div class="rst">'+ic+'</div>',iconSize:[28,28]})}).on('click',()=>card(o)).addTo(rl);
 function sosSheet(day){
   const k=CITY[day.cy],cn=centerOf(day);
   sheet('<h3 style="margin:0">🆘 SOS · '+W[k].n+'</h3><div class="tk">Polizia <a href="tel:113">113</a> · Vigili del fuoco <a href="tel:114">114</a> · Ambulanza <a href="tel:115">115</a></div><div class="sos"><button id="s1">🏥<br>Ospedali e medici</button><button id="s2">🏛️<br>Ambasciata e consolato</button><button id="s3">🏧<br>ATM</button></div><small style="color:var(--mut)">Gli elenchi sono calcolati vicino a: '+cn.n+'</small>');
@@ -391,10 +403,12 @@ function show(i){
   [...$('days').children].forEach((b,j)=>{b.classList.toggle('on',j==i);if(j==i)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
   rmode=false;closeSheet();theme(day);$('hh').textContent=day.cy?(CITYN[CITY[day.cy]]||day.cy):'Verso il Vietnam';
   layer.clearLayers();
-  a.forEach((it,j)=>{it.p=a[j-1];L.marker(it.c,{icon:L.divIcon({className:'',html:'<div class="pin">'+(j+1)+'</div>',iconSize:[30,30]})}).on('click',()=>card(it)).addTo(layer)});
+  a.forEach((it,j)=>{it.p=a[j-1];L.marker(it.c,{icon:L.divIcon({className:'',html:'<div class="pin">'+(j+1)+(it.k=='🏨'?'<i class="hb">🏠</i>':'')+'</div>',iconSize:[30,30]})}).on('click',()=>card(it)).addTo(layer)});
+  const hk={hcm:'g8',hoian:'hoian',nb:'nb',hn:'hn'}[CITY[day.cy]],hh=hk&&H[hk],hasH=a.some(x=>x.k=='🏨');
+  if(hh&&!hasH){const hi={n:hh.n,c:hh.c,x:hh.a,k:'🏨',q:hh.q||hh.a,b:hh.b};L.marker(hh.c,{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="htl">🏠</div>',iconSize:[36,36]})}).on('click',()=>card(hi)).addTo(layer);a.hx=hi}
   cur=i;a.forEach((it,j)=>{if(j)it.pl=L.polyline([a[j-1].c,it.c],{color:PC,weight:4,dashArray:'7 7'}).addTo(layer)});
   a.forEach(it=>{if(it.rt){it.pl&&layer.removeLayer(it.pl);it.pl=L.polyline([it.p.c,...it.rt.map(r=>[r[0],r[1]]),it.c],{color:'#c2410c',weight:4}).addTo(layer);it.rt.forEach(r=>{if(r[2])L.circleMarker([r[0],r[1]],{radius:5,color:'#c2410c',fillColor:'#fff',fillOpacity:1,weight:2}).bindTooltip(r[2]).addTo(layer)})}});
-  const pts=a.flatMap(x=>[x.c,...(x.rt||[]).map(r=>[r[0],r[1]])]);
+  const pts=a.flatMap(x=>[x.c,...(x.rt||[]).map(r=>[r[0],r[1]])]);if(a.hx)pts.push(a.hx.c);
   view=pts;if(first){map.fitBounds(pts,{padding:[40,40],maxZoom:13,animate:false});first=false}else map.flyToBounds(pts,{padding:[40,40],maxZoom:13,duration:1.1});
   $('info').innerHTML='<div class="ct">'+(CITYN[CITY[day.cy]]||'In viaggio')+'</div><h2>'+lab(day.d)+' · '+day.t+'</h2><div id="nx" class="nx" style="display:none"></div><small style="color:var(--mut)">✓ = durata calcolata sul percorso stradale (la seconda cifra include il traffico). Le altre sono stime: tocca una tappa → Indicazioni per i tempi aggiornati.</small><div class="chips">'+(CITY[day.cy]?'<button id="bw">☀️ Meteo</button>':'')+(R[CITY[day.cy]]?'<button id="br">🍜 Ristoranti</button>':'')+'<button id="bf">💱 Valuta</button>'+(CITY[day.cy]?'<button id="bs">🆘 SOS</button>':'')+'</div>';
   if($('bw'))$('bw').onclick=()=>weatherSheet(day);if($('br'))$('br').onclick=()=>restSheet(day);$('bf').onclick=fxSheet;if($('bs'))$('bs').onclick=()=>sosSheet(day);nxItems=a;updNx();
@@ -402,18 +416,18 @@ function show(i){
   a.forEach((it,ix)=>{
     if(it.p&&it.m){const g=document.createElement('div');g.className='leg';g.textContent='↓ '+it.m;it.g=g;ls.appendChild(g)}
     const e=document.createElement('div');e.className='it';e.style.animationDelay=Math.min(ix*30,300)+'ms';
-    const ds=(it.x||'').split(/(?<=[.!?])\s/)[0];e.innerHTML='<span class="nb">'+(ix+1)+'</span><div style="flex:1;min-width:0"><b>'+(it.k=='🏨'?'🏨 ':'')+it.n+(it.lk?' 🎟️':'')+'</b>'+(ds?'<span class="d">'+(ds.length>110?ds.slice(0,107)+'…':ds)+'</span>':'')+'</div>'+(it.t?'<span class="tm">'+it.t.replace(/ del .*/,'')+'</span>':'');
-    e.onclick=()=>{card(it);map.flyTo(it.c,14,{duration:.8})};ls.appendChild(e)});
+    const ds=(it.x||'').split(/(?<=[.!?])\s/)[0];e.innerHTML='<span class="nb">'+(ix+1)+'</span><div style="flex:1;min-width:0"><b>'+(it.k=='🏨'?'🏠 ':'')+it.n+(it.lk?' 🎟️':'')+'</b>'+(ds?'<span class="d">'+(ds.length>110?ds.slice(0,107)+'…':ds)+'</span>':'')+'</div>'+(it.t?'<span class="tm">'+it.t.replace(/ del .*/,'')+'</span>':'');
+    e.onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});card(it);map.flyTo(it.c,14,{duration:.8})};ls.appendChild(e)});
   const s=S[day.sg];
   if(s){const d=document.createElement('details');d.open=a.filter(x=>x.k=='📍').length<2;
-    d.innerHTML='<summary>💡 Suggerimenti a '+s.n+'</summary>'+s.l.map(x=>'<div class="it sg"><div style="flex:1"><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></div><a href="'+photo(x[0]+' '+s.n)+'" target="_blank" rel="noopener">Foto</a><a href="'+gm(x[0]+', '+s.n)+'" target="_blank" rel="noopener">Mappa</a></div>').join('');
+    d.innerHTML='<summary>💡 Suggerimenti a '+s.n+'</summary>'+s.l.map(x=>'<div class="it sg"><div style="flex:1"><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></div><a href="'+photo(qn(x[0],s.n))+'" target="_blank" rel="noopener">Foto</a><a href="'+gm(qn(x[0],s.n))+'" target="_blank" rel="noopener">Mappa</a></div>').join('');
     ls.appendChild(d)}
   enrich(a,i);
 }
 function card(it){
   const lk=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
-  $('sheet').innerHTML='<button class="x" onclick="closeSheet()">✕</button><h3 style="margin:0">'+it.k+' '+it.n+'</h3>'+(it.t?'<p><b>Orario:</b> '+it.t+'</p>':'')+(it.p&&it.m?'<p><b>Spostamento da '+it.p.n+':</b> '+(it.rm?it.rm+' (calcolato sul percorso stradale)':it.m)+'</p>':'')+(it.x?'<p>'+it.x+'</p>':'')+(it.tk?'<div class="tk">'+it.tk.join('<br>')+'</div>':'')+lk(it.gl||gm(it.q),'Apri su Google Maps')+(it.p&&it.m&&!/volo|treno/i.test(it.m)?lk(dir(it.p.q,it.q,it.m),'Indicazioni'):'')+(it.b?lk(it.b,'Apri su Booking'):'')+(it.lk?lk(it.lk[1],'🎟️ '+it.lk[0]):'')+(it.dst?lk(dirTo(it.dst),'🧭 Indicazioni da dove sei'):'');
-  $('sheet').classList.add('open');
+  $('sheet').innerHTML='<button class="x" onclick="closeSheet()">✕</button><h3 style="margin:0">'+it.k+' '+it.n+'</h3>'+(it.t?'<p><b>Orario:</b> '+it.t+'</p>':'')+(it.p&&it.m?'<p><b>Spostamento da '+it.p.n+':</b> '+(it.rm?it.rm+' (calcolato sul percorso stradale)':it.m)+'</p>':'')+(it.x?'<p>'+it.x+'</p>':'')+(it.tk?'<div class="tk">'+it.tk.join('<br>')+'</div>':'')+lk(it.gl||(it.c&&it.k!=='🏨'?gq(it.q,it.c):gm(it.q)),'Apri su Google Maps')+(it.p&&it.m&&!/volo|treno/i.test(it.m)?lk(dir(it.p.q,it.q,it.m),'Indicazioni'):'')+(it.b?lk(it.b,'Apri su Booking'):'')+(it.lk?lk(it.lk[1],'🎟️ '+it.lk[0]):'')+(it.dst?lk(dirTo(it.dst),'🧭 Indicazioni da dove sei'):'');
+  $('sheet').classList.remove('peek');$('sheet').scrollTop=0;$('sheet').classList.add('open');
 }
 D.forEach((d,i)=>{const b=document.createElement('button'),dt=new Date(d.d+'T12:00');b.innerHTML='<small>'+dt.toLocaleDateString('it-IT',{weekday:'short'}).replace('.','')+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString('it-IT',{month:'short'}).replace('.','')+'</small>';if(d.d===todayIso())b.className='today';b.onclick=()=>show(i);$('days').appendChild(b)});
 const t=todayIso(),s=D.findIndex(d=>d.d===t);
@@ -423,7 +437,11 @@ warm();fxLoad();setInterval(updNx,30000);
 (()=>{let y=0;const s=$('sheet');
 s.addEventListener('touchstart',e=>{y=e.touches[0].clientY;s.style.transition='none'},{passive:true});
 s.addEventListener('touchmove',e=>{const d=e.touches[0].clientY-y;if(d>0&&s.scrollTop<=0)s.style.transform='translateY('+d+'px)'},{passive:true});
-s.addEventListener('touchend',e=>{s.style.transition='';s.style.transform='';if(e.changedTouches[0].clientY-y>80&&s.scrollTop<=0)closeSheet()});})();
+s.addEventListener('touchend',e=>{s.style.transition='';s.style.transform='';const dy=e.changedTouches[0].clientY-y;if(s.classList.contains('peek')){if(dy<-30)s.classList.remove('peek')}else if(dy>80&&s.scrollTop<=0)peekSheet()});})();
+
+(()=>{const T=['auto','light','dark'],LB={auto:'🌓 Auto',light:'☀️ Chiaro',dark:'🌙 Scuro'};let t='auto';try{t=localStorage.getItem('vn-theme')||'auto'}catch(e){}
+const ap=()=>{const r=document.documentElement;if(t=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);$('tg').textContent=LB[t]};
+$('tg').onclick=()=>{t=T[(T.indexOf(t)+1)%3];try{localStorage.setItem('vn-theme',t)}catch(e){}ap()};ap()})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
